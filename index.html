@@ -141,7 +141,7 @@ th.n{background:var(--soft);z-index:2}
 .hist time{font-size:12px;color:var(--muted);width:92px;flex:none}
 .hist div{flex:1;min-width:0}.hist small{color:var(--muted);display:block;overflow-wrap:anywhere}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.kv dt{color:var(--muted)}.kv dd{margin:0}
-.idc{width:100%;max-width:260px;border-radius:14px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.25)}.idwrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:10px 0 14px}.idwrap figure{margin:0;flex:1 1 220px;max-width:260px}.idwrap figcaption{text-align:center;font-weight:600;margin-top:6px}
+.idc{width:100%;max-width:260px;border-radius:14px;display:block;box-shadow:0 2px 10px rgba(0,0,0,.25)}.scgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-height:46vh;overflow:auto;padding:2px}.idwrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:10px 0 14px}.idwrap figure{margin:0;flex:1 1 220px;max-width:260px}.idwrap figcaption{text-align:center;font-weight:600;margin-top:6px}
 @media (max-width:820px){
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
   .side{display:none}
@@ -541,7 +541,7 @@ VIEWS.home={html(){return `<div class="head"><div><h1>Dashboard</h1><p class="su
   return `<div class="tiles">${tiles.map(([l,n,v,li,cl])=>`<button class="tile ${cl||''}" data-go="${v}" data-list="${li}"><b>${n}</b><span>${l}</span></button>`).join('')}</div>
   <div class="charts">${chart('Posting status',tally('postStatus',listOf('PostStatus')))}${chart('Sector',sec)}${chart('Leave status',tally('leaveStatus',listOf('LeaveStatus')))}${chart('School category',tally('category',listOf('Category')))}${chart('Qualification',tally('qual',listOf('Qual')))}${chart('Transport (leave due / outstanding)',tally('transport',listOf('Transport'),due))}</div>${ownerFoot()}`}};
 /* Teachers master list */
-VIEWS.teachers={html(){return `<div class="head"><div><h1>Teachers</h1><p class="sub">Master record. Tap a teacher to open the entry form.</p></div><div class="row"><button class="btn go w" data-act="new">+ Add teacher</button></div></div>
+VIEWS.teachers={html(){return `<div class="head"><div><h1>Teachers</h1><p class="sub">Master record. Tap a teacher to open the entry form.</p></div><div class="row"><button class="btn w" data-act="scan">Scan a form</button><button class="btn go w" data-act="new">+ Add teacher</button></div></div>
   <div class="tools"><input type="search" id="q_teachers" placeholder="Search name, Empl. No, File No, school" value="${esc(S.q.teachers||'')}"><span class="count" id="cnt"></span></div><div id="vbody">${this.body()}</div>`},
  body(){const all=teachers();let rows=all.filter(t=>match(t,S.q.teachers));const {k,d}=S.sort;rows.sort((a,b)=>(cmp(a[k],b[k])||cmp(a.surname,b.surname)||cmp(a.given,b.given))*d);
   setTimeout(()=>{const c=$('#cnt');if(c)c.textContent=`${rows.length} of ${all.length} shown`});
@@ -689,6 +689,8 @@ VIEWS.setup={html(){return `<div class="head"><div><h1>Setup</h1><p class="sub">
   ${(()=>{const c=idcSet(),dis=S.canWrite?'':' disabled';return `<div class="card" style="margin-bottom:12px"><h2>ID card details</h2><p class="sub" style="margin-bottom:10px">Printed on every teacher ID card. The Province logo, district and province come from the logo and Database years above.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
   <label class="fld" for="idc_phone"><span>Office phone (back of card)</span><input id="idc_phone" data-idc="phone" value="${esc(c.phone)}"${dis}></label><label class="fld" for="idc_email"><span>Office e-mail (back of card)</span><input id="idc_email" data-idc="email" value="${esc(c.email)}"${dis}></label>
   <label class="fld" for="idc_valid"><span>Card valid to</span><input id="idc_valid" data-idc="valid" value="${esc(c.valid)}"${dis}></label><label class="fld" for="idc_signer"><span>Signed by (title)</span><input id="idc_signer" data-idc="signer" value="${esc(c.signer)}"${dis}></label></div></div>`})()}
+  <div class="card" style="margin-bottom:12px"><h2>Teacher information form</h2><p class="sub" style="margin-bottom:10px">A 2-page paper form for new teachers. Print it, let the teacher fill it in with capital letters, then scan it: TDBMS reads the boxes and fills the entry form for you to check and save.</p>
+  <div class="row"><button class="btn pri w" data-act="printform">Print blank form</button><button class="btn w" data-act="scan"${S.canWrite?'':' disabled'}>Scan a filled form</button></div></div>
   <div class="card" style="margin-bottom:12px"><h2>Excel</h2><p class="sub" style="margin-bottom:10px">Import reads the TeachersDB sheet of your TDBMS workbook (.xlsm or .xlsx). Teachers are matched on Teacher ID: new IDs are added, existing ones updated. Export saves every teacher in the same column layout.</p>
   <div class="row"><label class="btn pri w" for="imp_in">Import from Excel</label><input type="file" id="imp_in" accept=".xlsx,.xlsm,.xls,.csv" hidden><button class="btn" data-act="export">Export to Excel</button></div></div>
   <div class="card" style="margin-bottom:12px"><h2>Email contacts</h2><div id="contacts">${S.contacts.map((c,i)=>`<div class="sgrid"><label class="fld" for="c_r${i}"><span>Role</span><input id="c_r${i}" data-c="${i}" data-ck="role" value="${esc(c.role)}"></label><label class="fld" for="c_o${i}"><span>Officer</span><input id="c_o${i}" data-c="${i}" data-ck="officer" value="${esc(c.officer)}"></label><label class="fld" for="c_e${i}"><span>Email address</span><input id="c_e${i}" data-c="${i}" data-ck="email" value="${esc(c.email)}"></label></div>`).join('')||'<p class="sub">No contacts yet.</p>'}</div><div class="row w" style="margin-top:8px"><button class="btn sm" data-act="cadd">+ Add contact</button></div></div>
@@ -720,6 +722,8 @@ const ACT={
  async logodel(){const old=S.logo;if(!old)return;await commit('School logo removed',[{p:'photos/LOGO',b:{img:old},a:null}],{light:true});S.logo='';paintLogo();render()},
  cadd(){saveContacts([...S.contacts,{role:'',officer:'',email:''}])},
  idcard(){idCard(S.T[S.rec])},
+ scan(){scanDlg()},
+ printform(){printForm()},
  yrsave(){saveYears()},mkicons(){makeIcons()},yrback(){viewYear(actY())},yrnext(){startNextYear()},
  email(){emailDlg(S.T[S.rec])},
  export:exportXlsx,
@@ -829,6 +833,111 @@ async function idCard(t){if(!t)return;toast('Making the ID card…');
   $('#id_p',d).onclick=()=>{const fr=document.createElement('iframe');fr.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(fr);
     const w=fr.contentWindow;w.document.write(`<!doctype html><html><head><title>ID ${esc(t.id)}</title><style>@page{size:A4;margin:15mm}body{margin:0}img{width:54mm;height:85.6mm;margin:0 6mm 6mm 0;border:0.2mm dashed #999;border-radius:3mm}</style></head><body><img src="${fu}"><img src="${bu}"></body></html>`);w.document.close();
     setTimeout(()=>{try{w.focus();w.print()}catch(e){toast('Download the pictures and print them instead.','bad')}setTimeout(()=>fr.remove(),60000)},400)}}
+/* ---------- Teacher information form: print a blank form, scan a filled one ---------- */
+const TF=[['A','PERSONAL DETAILS'],
+ [1,'SURNAME','surname'],[2,'GIVEN NAMES','given'],[3,'GENDER (M/F)','gender'],[4,'DATE OF BIRTH (DD/MM/YYYY)','dob'],[5,'MARITAL STATUS','marital'],
+ [6,'PHONE NUMBER','phone'],[7,'EMAIL ADDRESS','email'],[8,'NID OR BIRTH CERTIFICATE NO','nid'],[9,'NATIONALITY','nationality'],
+ [10,'HOME PROVINCE','province'],[11,'HOME DISTRICT','district'],[12,'VILLAGE','village'],[13,'DENOMINATION','denomination'],
+ ['B','SPOUSE AND CHILDREN'],
+ [14,'SPOUSE FULL NAME','spouseName'],[15,'SPOUSE OCCUPATION','spouseOcc'],[16,'SPOUSE PHONE','spousePhone'],[17,'SPOUSE EMPLOYER','spouseEmployer'],[18,'NUMBER OF CHILDREN','children'],
+ ['PAGE'],
+ ['C','EMPLOYMENT AND POSTING'],
+ [19,'FILE NUMBER','fileNo'],[20,'POSITION NUMBER','posNo'],[21,'POSITION TITLE','position'],[22,'TEACHING LEVEL (TS)','level'],[23,'SECTOR','sector'],
+ [24,'SCHOOL NAME','school'],[25,'SCHOOL CODE','schoolCode'],[26,'POSTING STATUS','postStatus'],[27,'DATE FIRST APPOINTED (DD/MM/YYYY)','firstAppointed'],
+ [28,'APPOINTMENT TYPE','apptType'],[29,'EMPLOYMENT STATUS','empStatus'],[30,'SALARY SCALE','salaryScale'],
+ ['D','QUALIFICATION'],[31,'HIGHEST QUALIFICATION','qual'],[32,'COLLEGE OR UNIVERSITY','institution'],
+ ['E','LEAVE FARE'],[33,'LEAVE ENTITLEMENT YEAR','leaveYear'],[34,'TRAVEL FROM PRESENT POSTING','leaveFrom'],[35,'TRAVEL TO HOME DISTRICT','leaveTo'],[36,'METHOD OF TRANSPORT','transport']];
+function tfHead(){const Y=S.Y||{};let prov=(Y.province||'Western Province').trim(),dist=(Y.district||'Middle Fly District').trim();if(!/district$/i.test(dist))dist+=' District';if(!/province$/i.test(prov))prov+=' Province';
+  const adm=prov.replace(/province$/i,'Provincial Administration');return {adm,dist}}
+function formHtml(){const {adm,dist}=tfHead(),logo=S.logo?`<img class="lg" src="${S.logo}" alt="">`:'<div class="lg"></div>';
+  const head=(p)=>`<div class="hd">${logo}<div><div class="a">${esc(adm.toUpperCase())}</div><div class="b">DIVISION OF EDUCATION</div><div class="c">${esc(dist.toUpperCase())}</div></div><div class="pg">TDBMS<br>Page ${p} of 2</div></div>
+   <div class="ti">TEACHER INFORMATION FORM</div>`;
+  let pages=[[]],p=0;TF.forEach(f=>{if(f[0]==='PAGE'){pages.push([]);p++}else pages[p].push(f)});
+  const body=pages.map((rows,i)=>`<section class="page">${head(i+1)}
+   ${i===0?'<div class="ins"><b>How to fill in:</b> write clearly in CAPITAL LETTERS inside each box. Dates as DD/MM/YYYY. For choices write one word or short phrase, e.g. MARRIED, PRIMARY, ON POSTING, DIPLOMA, TENURE. Leave a box empty if it does not apply.</div>':
+     '<div class="ins"><b>Photograph each page flat, in good light, with the whole page showing.</b> The office scans both pages into TDBMS.</div>'}
+   <table>${rows.map(f=>typeof f[0]==='string'?`<tr><td colspan="3" class="sec">${f[0]}. ${esc(f[1])}</td></tr>`:
+     `<tr><td class="n">${f[0]}</td><td class="l">${esc(f[1])}</td><td class="v"></td></tr>`).join('')}</table>
+   ${i===1?`<div class="dec"><b>Declaration:</b> I certify that the details on this form are true and correct.<div class="sig"><span>Signature: ______________________</span><span>Date: ____ / ____ / ________</span></div></div>
+   <div class="off"><b>FOR OFFICE USE</b><span>Teacher ID: __________</span><span>Entered by: ________________</span><span>Date: ____________</span></div>`:''}
+   <div class="ft">Division of Education, ${esc(dist)} · TDBMS Teacher Information Form</div></section>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>TDBMS Teacher Information Form</title><style>
+  @page{size:A4;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111}
+  .page{width:190mm;height:276mm;position:relative;page-break-after:always;overflow:hidden}.page:last-child{page-break-after:auto}
+  .hd{display:flex;align-items:center;gap:4mm;background:#0f2a4a;color:#fff;border-radius:3mm;padding:2mm 4mm;border-bottom:2mm solid #13a89e}
+  .lg{width:16mm;height:16mm;border-radius:50%;background:#fff;object-fit:contain;padding:1mm;flex:none}
+  .hd .a{font-size:9pt;font-weight:700;letter-spacing:.4pt}.hd .b{font-size:14pt;font-weight:800}.hd .c{font-size:10pt;font-weight:700;color:#8fe3da}
+  .pg{margin-left:auto;text-align:right;font-size:9pt;font-weight:700}
+  .ti{text-align:center;font-size:13pt;font-weight:800;letter-spacing:1pt;margin:2mm 0 1.5mm;color:#0f2a4a}
+  .ins{border:.3mm solid #13a89e;background:#eef9f8;border-radius:2mm;padding:1.5mm 3mm;font-size:8.5pt;margin-bottom:1mm}
+  table{width:100%;border-collapse:separate;border-spacing:0 1.15mm}
+  td.sec{background:#13a89e;color:#fff;font-weight:800;font-size:10pt;padding:1mm 3mm;border-radius:1.5mm}
+  td.n{width:9mm;font-weight:700;font-size:10pt;color:#0f2a4a;vertical-align:middle}
+  td.l{width:72mm;font-weight:700;font-size:9.5pt;vertical-align:middle;padding-right:2mm}
+  td.l .o{font-weight:400;font-size:7pt;color:#555;margin-top:.5mm}
+  td.v{border:.45mm solid #0f2a4a;height:9.2mm;border-radius:1mm;background:#fff}
+  .dec{margin-top:2mm;font-size:9pt}.sig{display:flex;justify-content:space-between;margin-top:6mm}
+  .off{margin-top:3mm;border:.3mm dashed #777;border-radius:2mm;padding:2.5mm 3mm;font-size:9pt;display:flex;gap:6mm;flex-wrap:wrap}
+  .ft{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:7.5pt;color:#666}
+  </style></head><body>${body}</body></html>`}
+function printForm(){const fr=document.createElement('iframe');fr.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(fr);
+  const w=fr.contentWindow;w.document.write(formHtml());w.document.close();
+  setTimeout(()=>{try{w.focus();w.print()}catch(e){toast('Could not open printing on this device.','bad')}setTimeout(()=>fr.remove(),60000)},600)}
+/* reading the scanned text */
+function tfRegex(label){return new RegExp(label.replace(/\(.*?\)/g,' ').trim().split(/[^A-Za-z0-9]+/).filter(Boolean).join('[^A-Za-z0-9]{0,4}'),'i')}
+function parseForm(text){
+  const lines=String(text||'').replace(/﻿/g,'').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const defs=TF.filter(f=>typeof f[0]==='number').map(f=>({k:f[2],re:tfRegex(f[1]),len:f[1].replace(/\(.*?\)/g,'').replace(/[^A-Z]/gi,'').length})).sort((a,b)=>b.len-a.len);
+  const secRe=/^(?:[A-E][.\s]+)?(PERSONAL DETAILS|SPOUSE AND CHILDREN|EMPLOYMENT AND POSTING|QUALIFICATION|LEAVE FARE|TEACHER INFORMATION FORM|DIVISION OF EDUCATION|HOW TO FILL|PHOTOGRAPH EACH|DECLARATION|FOR OFFICE USE|PAGE \d)/i;
+  const hits=lines.map(l=>{for(const d of defs){const m=d.re.exec(l);if(m)return {d,m}}return null});
+  const noise=/^(\d{1,2}|[A-E]|TDBMS|PAGE \d OF 2|\d+ OF 2)$/i,junk=/provincial administration|district$|division of education|teacher information form|capital letters|good light|certify|signature|office use/i;
+  const cut=v=>v.replace(/^\s*\([^)]*\)?/,'').replace(/^[\s:;|_.\-–—=)\]]+|[\s|_.\-–—=(\[]+$/g,'');
+  const out={},found=[];
+  hits.forEach((h,i)=>{if(!h||found.some(f=>f.k===h.d.k))return;found.push({k:h.d.k,i});const v=cut(lines[i].slice(h.m.index+h.m[0].length));if(v)out[h.d.k]=v});
+  const isVal=(l,i)=>!hits[i]&&!secRe.test(l)&&!noise.test(l)&&!junk.test(l);
+  if(found.length>=4&&Object.keys(out).length<found.length/2){
+    // the reader listed labels and written values separately: pair them in order when the counts agree
+    const empty=found.filter(f=>out[f.k]===undefined),vals=lines.filter((l,i)=>isVal(l,i)&&i>empty[0].i);
+    if(vals.length===empty.length)empty.forEach((f,j)=>{out[f.k]=cut(vals[j])})}
+  else found.forEach(f=>{if(out[f.k]===undefined&&f.i+1<lines.length&&isVal(lines[f.i+1],f.i+1))out[f.k]=cut(lines[f.i+1])});
+  const res={};Object.keys(out).forEach(k=>{const v=tfClean(k,out[k]);if(v!=='')res[k]=v});return res}
+function tfDate(v){const m=/(\d{1,2})\s*[\/\-. ]\s*(\d{1,2})\s*[\/\-. ]\s*(\d{2,4})/.exec(v.replace(/[oO]/g,'0').replace(/[lI|]/g,'1'));if(!m)return v;
+  let d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=y>40?1900:2000;if(mo>12&&d<=12)[d,mo]=[mo,d];if(mo<1||mo>12||d<1||d>31)return v;
+  return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function tfClean(k,v){v=String(v).trim();const t=FM[k]&&FM[k].type,nrm=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(t==='date')return tfDate(v);
+  if(t==='num'){const d=v.replace(/[oO]/g,'0').replace(/[^\d]/g,'');return d}
+  if(k==='phone'||k==='spousePhone')return v.replace(/[oO]/g,'0').replace(/[^\d+]/g,'');
+  if(k==='email')return v.toLowerCase().replace(/\s+/g,'').replace(/\(at\)|\[at\]/g,'@');
+  if(t&&DEF_LISTS[t]){const opts=listOf(t),n=nrm(v);if(!n)return '';
+    let o=opts.find(x=>nrm(x)===n)||opts.find(x=>n.startsWith(nrm(x))&&nrm(x).length>=2)||opts.find(x=>nrm(x).startsWith(n));
+    if(t==='Level'){const m=/(\d{1,2})/.exec(v);if(m)o=opts.find(x=>+x.replace(/\D/g,'')===+m[1])||o}
+    return o||v}
+  if(k==='surname')return v.toUpperCase();
+  if(k==='salaryScale')v=v.toUpperCase().replace(/\s+/g,'').replace(/^E0(?=\d)/,'EO');
+  if(['fileNo','posNo','schoolCode','nid','salaryScale'].includes(k))return v.toUpperCase().replace(/\s+/g,' ');
+  return v.toLowerCase().replace(/(^|[\s\-'(])([a-z])/g,(a,b,c)=>b+c.toUpperCase())}
+function scanImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);loadImg(u).then(im=>{URL.revokeObjectURL(u);
+  const sc=Math.min(1,2200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.88))}).catch(rej)})}
+function scanDlg(){if(!S.canWrite)return toast('You have view-only access.','bad');S.scan=S.scan||{};
+  const rows=TF.filter(f=>typeof f[0]==='number');const n=Object.keys(S.scan).length;
+  const d=dialog(`<h2>Scan a teacher form</h2><p class="sub">Take a photo of each page of the filled Teacher Information Form (page 1, then page 2). TDBMS reads the boxes and fills the entry form for you to check.</p>
+   <div class="row" style="margin:10px 0"><label class="btn go" for="scan_in">Take or choose a photo of a page</label><input type="file" id="scan_in" accept="image/*" capture="environment" hidden><button class="btn" id="scan_print">Print blank form</button></div>
+   <p class="sub" id="scan_st">${n?n+' boxes read so far. Scan the other page, or fill the entry form.':'No page scanned yet.'}</p>
+   ${n?`<div class="scgrid">${rows.filter(f=>S.scan[f[2]]!==undefined).map(f=>`<label class="fld" for="sc_${f[2]}"><span>${f[0]}. ${esc(FM[f[2]].label)}</span><input id="sc_${f[2]}" data-sc="${f[2]}" value="${esc(S.scan[f[2]])}"></label>`).join('')}</div>`:''}
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="scan_clear">${n?'Start again':'Cancel'}</button><button class="btn pri" id="scan_use"${n?'':' disabled'}>Fill the entry form</button></div>`);
+  $('#scan_print',d).onclick=printForm;
+  $('#scan_clear',d).onclick=()=>{S.scan={};$('#modal').classList.remove('on')};
+  d.querySelectorAll('[data-sc]').forEach(el=>el.onchange=()=>{S.scan[el.dataset.sc]=el.value.trim()});
+  $('#scan_use',d).onclick=()=>{const v={...S.scan};S.scan={};$('#modal').classList.remove('on');S.mode='new';S.draft=v;S.tab='personal';S.rec=null;go('record');
+    toast('Check every box against the paper form, then press Save new teacher.')};
+  $('#scan_in',d).onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!navigator.onLine)return toast('Scanning needs the internet. Try again when the network is back.','bad');
+    $('#scan_st',d).textContent='Reading the page… this can take up to a minute.';
+    try{const img=await scanImg(f);const txt=await call('apiScan',AUTH,img);const got=parseForm(txt);const k=Object.keys(got).length;
+      if(!k){$('#scan_st',d).textContent='No boxes could be read on that photo. Take it again flat, closer, in good light.';return}
+      Object.assign(S.scan,got);scanDlg();toast(k+' boxes read from that page.')}
+    catch(err){$('#scan_st',d).textContent='The page could not be read: '+(err&&err.message||err)}}}
 /* ---------- Email ---------- */
 function emailDlg(t){const cs=S.contacts.filter(c=>c.email);if(!cs.length){toast('Add officer email addresses in Setup first.','bad');return}
   const mk=c=>({subj:`TDBMS - ${nm(t)} (${t.id})`,body:`Dear ${c.officer} (${c.role}),\n\nPlease find the details of the following teacher:\n\nTeacher ID: ${t.id}\nName: ${nm(t)}\nPosition: ${t.position||''}\nSector: ${t.sector||''}\nSchool: ${t.school||''}  (${t.schoolCode||''})\nPosting Status: ${t.postStatus||''}\nQualification: ${t.qual||''}\nLeave Status: ${t.leaveStatus||''}\n\nRegards,\n\nCONFIDENTIAL INFORMATION`});
