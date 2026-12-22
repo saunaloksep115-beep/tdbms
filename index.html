@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TDBMS Teachers Database</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#26282c">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="app-icon.png">
 <link rel="apple-touch-icon" href="app-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,18 +14,18 @@
 <style>
 /* Layout idea: a registry ledger. Charcoal rail + paper work area, one red seal accent for the action that matters. */
 :root{
-  --paper:#f6f5f1; --card:#ffffff; --ink:#1d1f22; --muted:#666a70; --line:#dcd9d1; --rail:#26282c; --rail-ink:#eceae4;
-  --accent:#b3261e; --accent-ink:#ffffff; --soft:#ecebe5;
+  --paper:#f2f2f2; --card:#ffffff; --ink:#111111; --muted:#5f5f5f; --line:#d0d0d0; --rail:#000000; --rail-ink:#f2f2f2;
+  --accent:#111111; --accent-ink:#ffffff; --soft:#e6e6e6;
   --good:#1f7a4d; --warn:#9a6b00; --bad:#b3261e;
   --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
-  --paper:#17181a; --card:#202225; --ink:#ecebe6; --muted:#a0a3a8; --line:#34373c; --rail:#101113; --rail-ink:#e4e2dc;
-  --accent:#e2574c; --accent-ink:#17181a; --soft:#2a2c30; --good:#55c08a; --warn:#e0b040; --bad:#f0766c;}}
+  --paper:#17181a; --card:#202225; --ink:#ecebe6; --muted:#a0a3a8; --line:#34373c; --rail:#000000; --rail-ink:#e4e2dc;
+  --accent:#f2f2f2; --accent-ink:#111111; --soft:#2a2c30; --good:#55c08a; --warn:#e0b040; --bad:#f0766c;}}
 :root[data-theme="dark"]{color-scheme:dark;
-  --paper:#17181a; --card:#202225; --ink:#ecebe6; --muted:#a0a3a8; --line:#34373c; --rail:#101113; --rail-ink:#e4e2dc;
-  --accent:#e2574c; --accent-ink:#17181a; --soft:#2a2c30; --good:#55c08a; --warn:#e0b040; --bad:#f0766c;}
+  --paper:#17181a; --card:#202225; --ink:#ecebe6; --muted:#a0a3a8; --line:#34373c; --rail:#000000; --rail-ink:#e4e2dc;
+  --accent:#f2f2f2; --accent-ink:#111111; --soft:#2a2c30; --good:#55c08a; --warn:#e0b040; --bad:#f0766c;}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--paper);color:var(--ink);font:15px/1.45 var(--body);-webkit-text-size-adjust:100%}
@@ -50,6 +50,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side .sep{font:600 11px var(--display);letter-spacing:.14em;text-transform:uppercase;opacity:.55;padding:14px 10px 4px}
 .badge{margin-left:auto;font-size:11px;background:#ffffff26;border-radius:99px;padding:0 7px}
 .side a.on .badge{background:var(--soft)}
+.side .grp{display:flex;align-items:center;gap:8px;font:700 12px var(--body);letter-spacing:.1em;text-transform:uppercase;color:#bdbdbd;background:#262626;border-radius:6px;padding:9px 10px;margin-top:6px;cursor:pointer;user-select:none}
+.side .grp:hover{background:#333}.side .grp.op{background:#404040;color:#fff}
+.side .grp .car{width:12px;transition:transform .15s}.side .grp.op .car{transform:rotate(90deg)}
+.side .gi{display:flex;flex-direction:column;gap:2px;padding:4px 0 2px 8px}
+.side a .ic{width:22px;height:22px;stroke:var(--icc,currentColor)}
+.side a.on{background:#404040;color:#fff}.side a.on .badge{background:#ffffff33}
+.side .sb-h{display:flex;align-items:center;gap:10px;padding:6px 6px 10px;border-bottom:1px solid #ffffff1a;margin-bottom:4px}
+.side .sb-h .ic{width:30px;height:30px;stroke:var(--icc)}.side .sb-h b{font:700 20px/1 var(--display);letter-spacing:.06em}.side .sb-h small{display:block;font-size:11px;opacity:.65;margin-top:3px}
+.mpanel{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:12px 0;overflow:hidden}
+.mpanel .mh{display:flex;align-items:center;gap:10px;background:#000;color:#fff;padding:9px 14px;font:700 15px var(--body);letter-spacing:.06em;text-transform:uppercase}
+.mpanel .mh .ic{stroke:#f4b400;width:22px;height:22px}.mpanel .mh .row{margin-left:auto}
+.mpanel .mh .btn{background:#404040;color:#fff;border-color:#404040}
+.mpanel ul{list-style:none;margin:0;padding:6px 14px 10px}.mpanel li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.mpanel li:last-child{border-bottom:0}.mpanel li .d{width:9px;height:9px;border-radius:50%;margin-top:7px;flex:none;border:2px solid #777}
+.mpanel li.new .d{background:#000;border-color:#000}.mpanel li.new b{font-weight:800}.mpanel li small{color:var(--muted);margin-left:auto;white-space:nowrap}
+:root[data-theme="dark"] .mpanel li.new .d{background:#fff;border-color:#fff}
 main{overflow:auto;padding:0 20px 80px;min-width:0}
 .head{position:sticky;top:0;z-index:6;background:var(--paper);padding-top:16px;padding-bottom:10px;margin-bottom:6px!important;border-bottom:1px solid var(--line)}
 .tw{max-height:calc(100vh - 250px);min-height:180px}
@@ -172,7 +188,7 @@ body.out main{grid-column:1/-1;grid-row:1/-1;padding:0}
 .lg-logo.none{background:#fff;border-radius:16px;width:190px;height:190px;display:flex;align-items:center;justify-content:center;font:700 54px var(--display);color:var(--accent)}
 .lg-title{font:700 44px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;margin:6px 0 0;border:0;padding:0}
 .lg-brand .org{font-size:16px;opacity:.85;line-height:1.45}
-.lg-brand .sch{font:600 18px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--accent);padding:6px 14px;border-radius:999px}
+.lg-brand .sch{font:600 18px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);padding:6px 14px;border-radius:999px}
 .lg-form{padding:44px 40px;display:flex;flex-direction:column;justify-content:center}
 .lg-form h1{font:700 40px/1 var(--display);letter-spacing:.03em;text-transform:uppercase;margin:0 0 8px;display:flex;align-items:center;gap:10px}
 .lg-form h1 .ic{width:38px;height:38px}
@@ -182,7 +198,7 @@ body.out main{grid-column:1/-1;grid-row:1/-1;padding:0}
 .lg-f>span .ic{width:22px;height:22px}
 .lg-f input,.lg-f select{width:100%;height:56px;font-size:19px;padding:0 16px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .lg-f input:focus,.lg-f select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 20%,transparent)}
-.lg-go{width:100%;height:60px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:700 22px var(--display);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;margin-top:6px}
+.lg-go{width:100%;height:60px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font:700 22px var(--display);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;margin-top:6px}
 .lg-go .ic{width:28px;height:28px;color:#fff!important}
 .lg-go:disabled{opacity:.7;cursor:wait}
 .lg-go:hover:not(:disabled){filter:brightness(1.1)}
@@ -284,7 +300,7 @@ const LISTS=[
  {id:'remote',g:'Other',t:'Remote teachers',f:t=>REMOTE.includes(t.category),fl:[['sector','Sector']]},
  {id:'cats',g:'Other',t:'School categories',fl:[['category','Category']]}];
 const BASE=['fileNo','gender','position','sector','school','schoolCode','category','postStatus'];
-const NAV=[['home','Dashboard'],['teachers','Teachers'],['record','Entry form'],['lists','Lists'],['schools','School reports'],['transfers','Transfers'],null,['bin','Recycle bin'],['files','Attachments'],['activity','Activity'],['setup','Setup']];
+const NAV=[['home','Dashboard'],['teachers','Teachers'],['record','Entry form'],['lists','Lists'],['schools','School reports'],['transfers','Transfers'],['messages','Messages'],null,['bin','Recycle bin'],['files','Attachments'],['activity','Activity'],['setup','Setup']];
 const ICON={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',teachers:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0z',lists:'M4 6h16M4 12h16M4 18h16',schools:'M3 21V9l9-6 9 6v12h-6v-7H9v7z',more:'M5 12h.01M12 12h.01M19 12h.01'};
 
 /* ---------- state ---------- */
@@ -360,7 +376,7 @@ async function saveYears(){const Y=S.Y,first=Number($('#yr_first').value),distri
 function ingest(st){if(st&&st.T&&!st.__cached)cacheState(st);S.ver=st.ver;S.me=st.me;S.role=st.role;S.canWrite=st.role!=='Viewer'&&!S.viewYear;S.sheetUrl=st.sheetUrl;document.body.classList.toggle('ro',!S.canWrite);
   S.Y=st.Y||S.Y||{first:new Date().getFullYear(),active:new Date().getFullYear(),district:'Middle Fly',province:'Western'};S.prev=st.prev||{};paintYear();
   const m={};st.T.forEach(t=>m[t.id]=t);if(S.viewYear)S.liveT=m;else S.T=m;const xx={};(st.X||[]).forEach(t=>xx[t.id]=t);S.X=xx;const b={};st.bin.forEach(t=>b[t.id]={...t,deletedAt:+t.deletedAt});S.bin=b;
-  S.hist=st.hist.map(h=>({...h,at:+h.at}));S.contacts=st.contacts;S.hasContacts=st.hasContacts;S.lists=st.lists;const f={};st.files.forEach(x=>f[x.id]={...x,at:+x.at});S.files=f}
+  S.hist=st.hist.map(h=>({...h,at:+h.at}));S.contacts=st.contacts;S.hasContacts=st.hasContacts;S.lists=st.lists;setTimeout(msgNotify,50);const f={};st.files.forEach(x=>f[x.id]={...x,at:+x.at});S.files=f}
 /* ---------- offline outbox: changes made without network wait here, then upload ---------- */
 const isNet=e=>{const m=String(e&&e.message||e||'');if(/(AUTH|DENIED|GONE): /.test(m))return false;return !navigator.onLine||/network|HTTP 0|connection|timed? ?out|failed to fetch|unable to|load failed/i.test(m)};
 function outbox(v){try{if(v===undefined)return JSON.parse(localStorage.getItem('tdbms_outbox')||'[]');v.length?localStorage.setItem('tdbms_outbox',JSON.stringify(v)):localStorage.removeItem('tdbms_outbox')}catch(e){return []}}
@@ -426,8 +442,13 @@ async function restore(id){const r=S.bin[id];if(!r)return;const t={...r};delete 
   if(await commit(`Restored ${nm(t)}`,[{p:'bin/'+id,b:r,a:null},{p:'teachers/'+nid,b:null,a:t,auto:true}]))toast(nid===id?'Teacher restored.':`ID ${id} was already in use. Restored as ${nid}.`)}
 
 /* ---------- rendering ---------- */
-function navHtml(){const cnt={teachers:Object.keys(S.T).length,bin:Object.keys(S.bin).length,files:Object.keys(S.files).length};
-  $('#side').innerHTML=NAV.map(n=>n?`<a data-go="${n[0]}" class="${S.view===n[0]?'on':''}">${ic(VIEW_IC[n[0]])}${esc(n[1])}${cnt[n[0]]?`<span class="badge">${cnt[n[0]]}</span>`:''}</a>`:'<div class="sep">Records office</div>').join('');
+const NAVG=[['Main',['home','messages']],['Data entry',['teachers','record','files']],['Postings & transfers',['lists','transfers']],['Reports',['schools']],['System',['bin','activity','setup']]];
+const NAVC={home:'#ff9f1c',messages:'#f4b400',teachers:'#4ea1ff',record:'#5ccf7a',files:'#c792ea',lists:'#2ec4b6',transfers:'#ff6b6b',schools:'#ffd166',bin:'#ef476f',activity:'#9bd0ff',setup:'#bdbdbd'};
+function navOpen(){try{return JSON.parse(localStorage.getItem('tdbms_navopen')||'[0,1]')}catch(e){return [0,1]}}
+function navHtml(){const cnt={messages:msgUnread(),teachers:Object.keys(S.T).length,bin:Object.keys(S.bin).length,files:Object.keys(S.files).length};
+  const lab=Object.fromEntries(NAV.filter(Boolean)),op=navOpen();
+  $('#side').innerHTML=`<div class="sb-h"><span style="--icc:#f4b400;display:flex">${ic('school')}</span><div><b>TDBMS MENU</b><small>Middle Fly District</small></div></div>`+NAVG.map(([g,vs],gi)=>{const o=op.includes(gi)||vs.includes(S.view);
+   return `<div class="grp ${o?'op':''}" data-act="navgrp" data-g="${gi}"><svg class="ic car" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>${esc(g)}</div>`+(o?`<div class="gi">${vs.map(v=>`<a data-go="${v}" class="${S.view===v?'on':''}" style="--icc:${NAVC[v]||'currentColor'}">${ic(VIEW_IC[v])}${esc(lab[v]||v)}${cnt[v]?`<span class="badge">${cnt[v]}${v==='messages'?' new':''}</span>`:''}</a>`).join('')}</div>`:'')}).join('');
   const tb=[['home','Home'],['teachers','Teachers'],['lists','Lists'],['schools','Schools'],['more','More']];
   $('#tabbar').innerHTML=tb.map(([v,l])=>`<a data-go="${v}" class="${S.view===v||(v==='more'&&!['home','teachers','lists','schools'].includes(S.view))?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICON[v]}"/></svg>${l}</a>`).join('')}
 function go(v,noHash){S.view=v;$('#side').classList.remove('open');render();$('#main').scrollTop=0}
@@ -487,7 +508,7 @@ const ICO={
  lock:['M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2','#c50f1f'],
  dot:['M9 12h6','#69797e']};
 const ic=(n,col)=>{const c=ICO[n]||ICO.dot;return `<svg class="ic" style="color:${col||c[1]}" viewBox="0 0 24 24" aria-hidden="true"><path d="${c[0]}"/></svg>`};
-const VIEW_IC={transfers:'swap',home:'home',teachers:'people',record:'form',lists:'list',schools:'school',bin:'bin',files:'clip',activity:'history',setup:'gear'};
+const VIEW_IC={messages:'mail',transfers:'swap',home:'home',teachers:'people',record:'form',lists:'list',schools:'school',bin:'bin',files:'clip',activity:'history',setup:'gear'};
 const TAB_IC={personal:'user',spouse:'heart',employment:'briefcase',qual:'cap',posting:'school',leave:'plane',files:'clip'};
 const H2_IC=[[/posting/,'pin'],[/sector/,'school'],[/leave/,'plane'],[/categor/,'flag'],[/qualif|schooling/,'cap'],[/transport/,'plane'],[/dependent/,'child'],[/document/,'upload'],[/excel/,'sheet'],[/email/,'mail'],[/dropdown/,'list'],[/users/,'people'],[/id card/,'id'],[/logo/,'image'],[/owner/,'user'],[/transfer/,'swap'],[/sign in/,'user']];
 function fieldIc(k){if(/^dep\d(Dob)?$/.test(k)&&/Dob/.test(k))return 'calendar';if(/^dep\d/.test(k))return 'child';
@@ -538,8 +559,12 @@ VIEWS.home={html(){return `<div class="head"><div><h1>Dashboard</h1><p class="su
    ['Male',c(t=>t.gender==='Male'),'teachers',''],['Female',c(t=>t.gender==='Female'),'teachers',''],['Schools',schools().length,'schools',''],['Documents uploaded',Object.keys(S.files).length,'files',''],['Transfers in '+(S.viewYear||actY()),Object.values(S.X).filter(x=>String(x.date||'').startsWith(String(S.viewYear||actY()))).length,'transfers','']];
   const sec=[['Elementary',c(t=>t.sector==='Elementary')],['Primary',c(t=>t.sector==='Primary')],['Secondary / High',c(t=>['Secondary','High School'].includes(t.sector))],['Voc / Tech / College',c(t=>['Vocational','Technical','College'].includes(t.sector))]];
   const due=t=>['Due This Year','Outstanding'].includes(t.leaveStatus);
-  return `<div class="tiles">${tiles.map(([l,n,v,li,cl])=>`<button class="tile ${cl||''}" data-go="${v}" data-list="${li}"><b>${n}</b><span>${l}</span></button>`).join('')}</div>
+  return `<div class="tiles">${tiles.map(([l,n,v,li,cl])=>`<button class="tile ${cl||''}" data-go="${v}" data-list="${li}"><b>${n}</b><span>${l}</span></button>`).join('')}</div>${homeMsgs()}
   <div class="charts">${chart('Posting status',tally('postStatus',listOf('PostStatus')))}${chart('Sector',sec)}${chart('Leave status',tally('leaveStatus',listOf('LeaveStatus')))}${chart('School category',tally('category',listOf('Category')))}${chart('Qualification',tally('qual',listOf('Qual')))}${chart('Transport (leave due / outstanding)',tally('transport',listOf('Transport'),due))}</div>${ownerFoot()}`}};
+function homeMsgs(){let L=[];try{L=msgMine()}catch(e){}const r=msgRead(),me=msgLow(S.me||''),u=msgUnread();
+  const d=t=>{const x=new Date(+t||0);return isNaN(x)?'':x.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+  return `<div class="mpanel"><div class="mh">${ic('mail')}Messages${u?` – ${u} new`:''}<div class="row"><button class="btn sm" data-go="messages">Open messages</button><button class="btn sm" data-act="homemsgnew">New message</button></div></div>
+  ${L.length?`<ul>${L.slice(0,5).map(m=>{const nw=msgLow(m.from)!==me&&!r.has(m.id);return `<li class="${nw?'new':''}" data-act="homemsgopen" data-id="${esc(m.id)}"><span class="d"></span><span><b>${esc(m.from)}:</b> ${esc(m.sub||'(no subject)')}</span><small>${d(m.at)}</small></li>`}).join('')}</ul>`:'<ul><li style="cursor:default;color:var(--muted)">No messages yet.</li></ul>'}</div>`}
 /* Teachers master list */
 VIEWS.teachers={html(){return `<div class="head"><div><h1>Teachers</h1><p class="sub">Master record. Tap a teacher to open the entry form.</p></div><div class="row"><button class="btn w" data-act="scan">Scan a form</button><button class="btn go w" data-act="new">+ Add teacher</button></div></div>
   <div class="tools"><input type="search" id="q_teachers" placeholder="Search name, Empl. No, File No, school" value="${esc(S.q.teachers||'')}"><span class="count" id="cnt"></span></div><div id="vbody">${this.body()}</div>`},
@@ -1002,6 +1027,61 @@ async function start(){scrollWire();navHtml();const a=creds(),c0=cachedState();
    signIn(a,true).then(()=>{S.offline=false}).catch(e=>{if(/AUTH/.test(String(e&&e.message))){signOut(true);showLogin(errText(e))}else{offPill();if(!isNet(e))toast(errText(e),'bad')}})}
   else if(a){$('#main').innerHTML='<div class="empty">Loading the database…</div>';try{await signIn(a)}catch(e){const c=cachedState();if(isNet(e)&&c&&c.me&&c.me.toLowerCase()===a.name.toLowerCase()){AUTH=a;c.__cached=true;ingest(c);reapplyOutbox();S.loaded=true;S.offline=true;document.body.classList.remove('out');btns();render();offPill();toast('No network. Showing the last saved copy. New entries will upload when the network is back.')}else showLogin(/AUTH/.test(String(e&&e.message))?'':'Could not reach the database. Check your connection.')}}else showLogin();
   setInterval(poll,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})}
+
+/* ---------- Messages: officers send, read and reply (shared with the Excel workbook) ---------- */
+const MSG_MAX=300;
+const msgAll=()=>(S.lists&&Array.isArray(S.lists.msgs)?S.lists.msgs:[]);
+const msgLow=v=>String(v||'').trim().toLowerCase();
+const msgMine=()=>{const me=msgLow(S.me);return msgAll().filter(m=>m&&(msgLow(m.to)==='all'||msgLow(m.to)===me||msgLow(m.from)===me)).sort((a,b)=>(+b.at||0)-(+a.at||0))};
+function msgRead(){try{return new Set(JSON.parse(localStorage.getItem('tdbms_read_'+msgLow(S.me))||'[]'))}catch(e){return new Set()}}
+function msgMarkRead(ids){const r=msgRead();ids.forEach(i=>r.add(i));try{localStorage.setItem('tdbms_read_'+msgLow(S.me),JSON.stringify([...r].slice(-1000)))}catch(e){}}
+function msgUnread(){if(!S.me)return 0;const r=msgRead(),me=msgLow(S.me);return msgMine().filter(m=>msgLow(m.from)!==me&&!r.has(m.id)).length}
+let msgSeen=null;
+function msgNotify(){if(!S.me)return;const me=msgLow(S.me),r=msgRead(),now=msgMine().filter(m=>msgLow(m.from)!==me&&!r.has(m.id));
+  if(msgSeen===null){msgSeen=new Set(msgMine().map(m=>m.id));if(now.length)toast(`You have ${now.length} new message${now.length>1?'s':''}.`,'',{label:'Open',fn:()=>go('messages')});return}
+  const fresh=now.filter(m=>!msgSeen.has(m.id));msgMine().forEach(m=>msgSeen.add(m.id));
+  if(fresh.length)toast(`New message from ${fresh[0].from}: ${fresh[0].sub||''}`,'',{label:'Read',fn:()=>go('messages')});navHtml()}
+const msgWhen=t=>new Date(+t).toLocaleString([], {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+S.msgSel=null;S.msgTo='All';S.msgRe='';
+VIEWS.messages={html(){const names=(S.userList||[]).filter(n=>msgLow(n)!==msgLow(S.me));
+  return `<div class="head"><div><h1>Messages</h1><p class="sub">Officers send, read and reply. The same messages show in the TDBMS Excel workbook.</p></div>
+   <div class="row"><button class="btn" data-act="msgnew">New message</button><button class="btn" data-act="msgallread">Mark all read</button></div></div>
+   <div class="card" id="msgcompose"><h3 style="margin:0 0 10px">Write a message</h3>
+    <div class="grid"><label class="fld" for="msg_to"><span>To</span><select id="msg_to"><option value="All">All officers</option>${names.map(n=>`<option ${S.msgTo===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+    <label class="fld" for="msg_sub" style="grid-column:span 2"><span>Subject</span><input id="msg_sub" value="${esc(S.msgSub||'')}" placeholder="Subject"></label></div>
+    <label class="fld" for="msg_body" style="margin-top:10px"><span>Message</span><textarea id="msg_body" rows="4" placeholder="Type your message">${esc(S.msgBody||'')}</textarea></label>
+    <div class="row" style="margin-top:10px;gap:10px;align-items:center"><button class="btn pri" data-act="msgsend">Send</button>${S.msgRe?'<span class="sub">Replying to a message</span>':''}</div></div>
+   <div class="card" id="vbody">${this.body()}</div>`},
+ after(){const t=$('#msg_to');if(t)t.value=S.msgTo||'All';if(!S.userList&&!S.msgNamesAsked){S.msgNamesAsked=1;call('apiNames').then(n=>{S.userList=n;if(S.view==='messages'&&!$('#main').contains(document.activeElement))render()}).catch(()=>{})}},
+ body(){const L=msgMine(),r=msgRead(),me=msgLow(S.me);if(!L.length)return '<div class="empty">No messages yet. Press New message to write one.</div>';
+  return L.map(m=>{const mine=msgLow(m.from)===me,isNew=!mine&&!r.has(m.id),open=S.msgSel===m.id;
+   return `<div class="hist" style="cursor:pointer" data-act="msgopen" data-id="${esc(m.id)}"><time>${msgWhen(m.at)}</time><div><b>${isNew?'<span class="chip cb" style="color:#fff;background:#000;border-color:#000">NEW</span> ':''}${esc(m.sub||'(no subject)')}</b>
+    <small>${mine?'You':esc(m.from)} → ${msgLow(m.to)==='all'?'All officers':esc(m.to)}</small>${open?`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(m.body)}</p>`:''}</div>
+    ${open&&!mine?`<button class="btn sm" data-act="msgreply" data-id="${esc(m.id)}">Reply</button>`:''}</div>`}).join('')}};
+async function msgSend(){if(!S.canWrite){toast('You have view-only access.','bad');return}
+  const to=$('#msg_to').value||'All',sub=$('#msg_sub').value.trim(),body=$('#msg_body').value.trim();
+  if(!body){toast('Type your message first.','bad');return}
+  try{const r=await call('apiPoll',AUTH,-1);if(r&&r.T)ingest(r)}catch(e){toast('No connection. Try again when the network is back.','bad');return}
+  const old=S.lists,m={id:'m'+Date.now()+Math.floor(Math.random()*1000),at:Date.now(),from:S.me,to,sub:sub||body.slice(0,40),body,re:S.msgRe||''};
+  const msgs=[...((old&&Array.isArray(old.msgs))?old.msgs:[]),m].slice(-MSG_MAX);
+  if(await commit('Message to '+(to==='All'?'all officers':to),[{p:'settings/lists',b:old,a:{...(old||{}),msgs}}],{light:true,stack:false})){
+    S.msgSub='';S.msgBody='';S.msgRe='';S.msgTo='All';msgSeen&&msgSeen.add(m.id);toast('Message sent.');render()}}
+Object.assign(ACT,{
+ msgsend:()=>msgSend(),
+ homemsgnew:()=>{go('messages');setTimeout(()=>ACT.msgnew(),0)},
+ homemsgopen:b=>{S.msgSel=b.dataset.id;go('messages');msgMarkRead([b.dataset.id]);navHtml()},
+ navgrp:b=>{const g=+b.dataset.g;let o=navOpen();o=o.includes(g)?o.filter(x=>x!==g):[...o,g];try{localStorage.setItem('tdbms_navopen',JSON.stringify(o))}catch(e){}navHtml()},
+ msgnew:()=>{S.msgTo='All';S.msgSub='';S.msgBody='';S.msgRe='';render();const b=$('#msg_sub');if(b)b.focus()},
+ msgallread:()=>{msgMarkRead(msgMine().map(m=>m.id));render()},
+ msgopen:b=>{const id=b.dataset.id;S.msgSel=S.msgSel===id?null:id;msgMarkRead([id]);navHtml();const v=$('#vbody');if(v){v.innerHTML=VIEWS.messages.body();decorate()}},
+ msgreply:b=>{const m=msgAll().find(x=>x.id===b.dataset.id);if(!m)return;S.msgTo=m.from;S.msgSub=/^re:/i.test(m.sub||'')?m.sub:'Re: '+(m.sub||'');S.msgBody='';S.msgRe=m.id;render();const t=$('#msg_body');if(t)t.focus();window.scrollTo&&$('#msgcompose').scrollIntoView({behavior:'smooth'})}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='msg_sub')S.msgSub=t.value;else if(t.id==='msg_body')S.msgBody=t.value;else if(t.id==='msg_to')S.msgTo=t.value});
+document.addEventListener('change',e=>{if(e.target.id==='msg_to')S.msgTo=e.target.value});
+/* the online link changed (config.js) or a new version of the app arrived */
+(function(){try{const k='tdbms_api_last',cur=String(window.TDBMS_API||''),last=localStorage.getItem(k);
+  if(cur&&last&&last!==cur)setTimeout(()=>toast('TDBMS online has a new link from the Administrator. You are now using the new link.'),1500);
+  if(cur)localStorage.setItem(k,cur)}catch(e){}
+ if('serviceWorker' in navigator&&navigator.serviceWorker.controller){navigator.serviceWorker.addEventListener('controllerchange',()=>{toast('TDBMS has been updated.','',{label:'Reload',fn:()=>location.reload()})})}})();
 if(window.__TEST)Object.assign(window,{S,go,ACT,signOut,decorate,trForm,__commit:commit,poll,viewYear,yearDialog,startNextYear});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__inst=e;if(document.body.classList.contains('out')&&$('#login')&&!$('#li_inst'))$('#login .lg-help').insertAdjacentHTML('afterend','<button type="button" class="btn" id="li_inst" style="margin:10px auto 0;display:flex">Install TDBMS on this device</button>'),$('#li_inst').onclick=async()=>{e.prompt();await e.userChoice;window.__inst=null;const b=$('#li_inst');if(b)b.remove()}});
 start().catch(function(e){window.onerror(e&&e.message||e,'',0,0)});
