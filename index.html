@@ -6,8 +6,8 @@
 <title>TDBMS Teachers Database</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="app-icon.png">
-<link rel="apple-touch-icon" href="app-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script src="config.js"></script>
 
@@ -1043,23 +1043,33 @@ function msgNotify(){if(!S.me)return;const me=msgLow(S.me),r=msgRead(),now=msgMi
   if(fresh.length)toast(`New message from ${fresh[0].from}: ${fresh[0].sub||''}`,'',{label:'Read',fn:()=>go('messages')});navHtml()}
 const msgWhen=t=>new Date(+t).toLocaleString([], {day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 S.msgSel=null;S.msgTo='All';S.msgRe='';
-VIEWS.messages={html(){const names=(S.userList||[]).filter(n=>msgLow(n)!==msgLow(S.me));
+/* the "To" list: names kept on this device show at once, the newest list comes from the online app; the chosen officer is always kept */
+let msgNamesBusy=false,msgNamesTimer=0;
+function msgNames(){let n=S.userList;if(!n||!n.length)try{n=JSON.parse(localStorage.getItem('tdbms_names')||'[]')}catch(e){n=[]}
+  const seen=new Set(['all','',msgLow(S.me)]),out=[],add=x=>{const k=msgLow(x);if(!seen.has(k)){seen.add(k);out.push(String(x).trim())}};
+  (Array.isArray(n)?n:[]).forEach(add);add(S.msgTo);return out.sort((a,b)=>a.localeCompare(b))}
+const msgToOpts=()=>`<option value="All">All officers</option>`+msgNames().map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+(S.userList||msgNames().length?'':'<option value="" disabled>Loading officers…</option>');
+function msgFillTo(){const t=$('#msg_to');if(!t)return;const h=msgToOpts();if(t.dataset.h!==h){t.innerHTML=h;t.dataset.h=h}t.value=S.msgTo||'All'}
+function msgLoadNames(){if(msgNamesBusy)return;msgNamesBusy=true;clearTimeout(msgNamesTimer);
+  call('apiNames').then(n=>{msgNamesBusy=false;if(!Array.isArray(n)||!n.length)throw 0;S.userList=n;try{localStorage.setItem('tdbms_names',JSON.stringify(n))}catch(e){}if(S.view==='messages')msgFillTo()})
+   .catch(()=>{msgNamesBusy=false;if(S.view==='messages')msgNamesTimer=setTimeout(()=>{if(S.view==='messages')msgLoadNames()},8000)})}
+VIEWS.messages={html(){
   return `<div class="head"><div><h1>Messages</h1><p class="sub">Officers send, read and reply. The same messages show in the TDBMS Excel workbook.</p></div>
    <div class="row"><button class="btn" data-act="msgnew">New message</button><button class="btn" data-act="msgallread">Mark all read</button></div></div>
    <div class="card" id="msgcompose"><h3 style="margin:0 0 10px">Write a message</h3>
-    <div class="grid"><label class="fld" for="msg_to"><span>To</span><select id="msg_to"><option value="All">All officers</option>${names.map(n=>`<option ${S.msgTo===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+    <div class="grid"><label class="fld" for="msg_to"><span>To</span><select id="msg_to">${msgToOpts()}</select></label>
     <label class="fld" for="msg_sub" style="grid-column:span 2"><span>Subject</span><input id="msg_sub" value="${esc(S.msgSub||'')}" placeholder="Subject"></label></div>
     <label class="fld" for="msg_body" style="margin-top:10px"><span>Message</span><textarea id="msg_body" rows="4" placeholder="Type your message">${esc(S.msgBody||'')}</textarea></label>
     <div class="row" style="margin-top:10px;gap:10px;align-items:center"><button class="btn pri" data-act="msgsend">Send</button>${S.msgRe?'<span class="sub">Replying to a message</span>':''}</div></div>
    <div class="card" id="vbody">${this.body()}</div>`},
- after(){const t=$('#msg_to');if(t)t.value=S.msgTo||'All';if(!S.userList&&!S.msgNamesAsked){S.msgNamesAsked=1;call('apiNames').then(n=>{S.userList=n;if(S.view==='messages'&&!$('#main').contains(document.activeElement))render()}).catch(()=>{})}},
+ after(){msgFillTo();if(!S.userList||!S.msgNamesAsked){S.msgNamesAsked=1;msgLoadNames()}},
  body(){const L=msgMine(),r=msgRead(),me=msgLow(S.me);if(!L.length)return '<div class="empty">No messages yet. Press New message to write one.</div>';
   return L.map(m=>{const mine=msgLow(m.from)===me,isNew=!mine&&!r.has(m.id),open=S.msgSel===m.id;
    return `<div class="hist" style="cursor:pointer" data-act="msgopen" data-id="${esc(m.id)}"><time>${msgWhen(m.at)}</time><div><b>${isNew?'<span class="chip cb" style="color:#fff;background:#000;border-color:#000">NEW</span> ':''}${esc(m.sub||'(no subject)')}</b>
     <small>${mine?'You':esc(m.from)} → ${msgLow(m.to)==='all'?'All officers':esc(m.to)}</small>${open?`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(m.body)}</p>`:''}</div>
     ${open&&!mine?`<button class="btn sm" data-act="msgreply" data-id="${esc(m.id)}">Reply</button>`:''}</div>`}).join('')}};
 async function msgSend(){if(!S.canWrite){toast('You have view-only access.','bad');return}
-  const to=$('#msg_to').value||'All',sub=$('#msg_sub').value.trim(),body=$('#msg_body').value.trim();
+  const to=S.msgTo||$('#msg_to').value||'All',sub=$('#msg_sub').value.trim(),body=$('#msg_body').value.trim();
   if(!body){toast('Type your message first.','bad');return}
   try{const r=await call('apiPoll',AUTH,-1);if(r&&r.T)ingest(r)}catch(e){toast('No connection. Try again when the network is back.','bad');return}
   const old=S.lists,m={id:'m'+Date.now()+Math.floor(Math.random()*1000),at:Date.now(),from:S.me,to,sub:sub||body.slice(0,40),body,re:S.msgRe||''};
