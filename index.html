@@ -1032,7 +1032,8 @@ async function start(){scrollWire();navHtml();const a=creds(),c0=cachedState();
 const MSG_MAX=300;
 const msgAll=()=>(S.lists&&Array.isArray(S.lists.msgs)?S.lists.msgs:[]);
 const msgLow=v=>String(v||'').trim().toLowerCase();
-const msgMine=()=>{const me=msgLow(S.me);return msgAll().filter(m=>m&&(msgLow(m.to)==='all'||msgLow(m.to)===me||msgLow(m.from)===me)).sort((a,b)=>(+b.at||0)-(+a.at||0))};
+const msgHid=(m,me)=>Array.isArray(m.del)&&m.del.some(x=>msgLow(x)===me);
+const msgMine=()=>{const me=msgLow(S.me);return msgAll().filter(m=>m&&!msgHid(m,me)&&(msgLow(m.to)==='all'||msgLow(m.to)===me||msgLow(m.from)===me)).sort((a,b)=>(+b.at||0)-(+a.at||0))};
 function msgRead(){try{return new Set(JSON.parse(localStorage.getItem('tdbms_read_'+msgLow(S.me))||'[]'))}catch(e){return new Set()}}
 function msgMarkRead(ids){const r=msgRead();ids.forEach(i=>r.add(i));try{localStorage.setItem('tdbms_read_'+msgLow(S.me),JSON.stringify([...r].slice(-1000)))}catch(e){}}
 function msgUnread(){if(!S.me)return 0;const r=msgRead(),me=msgLow(S.me);return msgMine().filter(m=>msgLow(m.from)!==me&&!r.has(m.id)).length}
@@ -1055,7 +1056,7 @@ function msgLoadNames(){if(msgNamesBusy)return;msgNamesBusy=true;clearTimeout(ms
    .catch(()=>{msgNamesBusy=false;if(S.view==='messages')msgNamesTimer=setTimeout(()=>{if(S.view==='messages')msgLoadNames()},8000)})}
 VIEWS.messages={html(){
   return `<div class="head"><div><h1>Messages</h1><p class="sub">Officers send, read and reply. The same messages show in the TDBMS Excel workbook.</p></div>
-   <div class="row"><button class="btn" data-act="msgnew">New message</button><button class="btn" data-act="msgallread">Mark all read</button></div></div>
+   <div class="row"><button class="btn" data-act="msgnew">New message</button><button class="btn" data-act="msgallread">Mark all read</button><button class="btn danger w" data-act="msgdelread">Delete read messages</button></div></div>
    <div class="card" id="msgcompose"><h3 style="margin:0 0 10px">Write a message</h3>
     <div class="grid"><label class="fld" for="msg_to"><span>To</span><select id="msg_to">${msgToOpts()}</select></label>
     <label class="fld" for="msg_sub" style="grid-column:span 2"><span>Subject</span><input id="msg_sub" value="${esc(S.msgSub||'')}" placeholder="Subject"></label></div>
@@ -1067,7 +1068,29 @@ VIEWS.messages={html(){
   return L.map(m=>{const mine=msgLow(m.from)===me,isNew=!mine&&!r.has(m.id),open=S.msgSel===m.id;
    return `<div class="hist" style="cursor:pointer" data-act="msgopen" data-id="${esc(m.id)}"><time>${msgWhen(m.at)}</time><div><b>${isNew?'<span class="chip cb" style="color:#fff;background:#000;border-color:#000">NEW</span> ':''}${esc(m.sub||'(no subject)')}</b>
     <small>${mine?'You':esc(m.from)} → ${msgLow(m.to)==='all'?'All officers':esc(m.to)}</small>${open?`<p style="white-space:pre-wrap;margin:8px 0 0">${esc(m.body)}</p>`:''}</div>
-    ${open&&!mine?`<button class="btn sm" data-act="msgreply" data-id="${esc(m.id)}">Reply</button>`:''}</div>`}).join('')}};
+    ${open?`<div class="row" style="flex-wrap:nowrap">${mine?'':`<button class="btn sm" data-act="msgreply" data-id="${esc(m.id)}">Reply</button>`}<button class="btn sm danger w" data-act="msgdel" data-id="${esc(m.id)}">Delete</button></div>`:''}</div>`}).join('')}};
+/* Delete: "for me" hides a message from this officer's own list; "for everyone" removes it (sender or Admin only) */
+let msgDelBusy=false;
+async function msgRemove(ids,all){if(!S.canWrite){toast('You have view-only access.','bad');return}if(msgDelBusy||!ids.length)return;msgDelBusy=true;
+  try{try{const r=await call('apiPoll',AUTH,-1);if(r&&r.T)ingest(r)}catch(e){toast('No connection. Deleting messages needs the internet.','bad');return}
+   const old=S.lists,me=msgLow(S.me),set=new Set(ids),cur=(old&&Array.isArray(old.msgs))?old.msgs:[];let n=0;
+   const msgs=cur.map(m=>{if(!m||!set.has(m.id))return m;const mine=msgLow(m.from)===me;
+     if(all){if(!mine&&S.role!=='Admin')return m;n++;return null}
+     if(msgHid(m,me))return m;n++;const x={...m,del:[...(Array.isArray(m.del)?m.del:[]),S.me]};
+     return msgLow(x.to)!=='all'&&msgHid(x,msgLow(x.to))&&msgHid(x,msgLow(x.from))?null:x}).filter(Boolean);
+   if(!n){render();return}
+   if(await commit(all?'Deleted a message for everyone':n>1?`Deleted ${n} messages from own list`:'Deleted a message from own list',[{p:'settings/lists',b:old,a:{...(old||{}),msgs}}],{light:true,stack:false})){
+     S.msgSel=null;if(set.has(S.msgRe))S.msgRe='';toast(n>1?`${n} messages deleted.`:'Message deleted.');render();navHtml()}}finally{msgDelBusy=false}}
+function msgDelAsk(id){const m=msgAll().find(x=>x.id===id);if(!m)return;const can=msgLow(m.from)===msgLow(S.me)||S.role==='Admin';
+  const d=dialog(`<h2>Delete this message?</h2><p><b>${esc(m.sub||'(no subject)')}</b><br><span class="sub">${esc(m.from)} → ${msgLow(m.to)==='all'?'All officers':esc(m.to)}</span></p>
+   <p class="sub"><b>Delete for me</b> removes it from your list only.${can?' <b>Delete for everyone</b> removes it from every list. It cannot be brought back.':''}</p>
+   <div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">Cancel</button><button class="btn pri" id="md_me">Delete for me</button>${can?'<button class="btn danger" id="md_all">Delete for everyone</button>':''}</div>`);
+  $('#md_me',d).onclick=()=>{closeDialog();msgRemove([id],false)};const a=$('#md_all',d);if(a)a.onclick=()=>{closeDialog();msgRemove([id],true)}}
+function msgDelReadAsk(){const r=msgRead(),me=msgLow(S.me),ids=msgMine().filter(m=>msgLow(m.from)===me||r.has(m.id)).map(m=>m.id);
+  if(!ids.length){toast('There are no read messages to delete.');return}
+  const d=dialog(`<h2>Delete ${ids.length} read message${ids.length>1?'s':''}?</h2><p>This removes the messages you have read or sent from <b>your list only</b>. New messages stay. Other officers still see theirs.</p>
+   <div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">Cancel</button><button class="btn danger" id="md_go">Delete</button></div>`);
+  $('#md_go',d).onclick=()=>{closeDialog();msgRemove(ids,false)}}
 async function msgSend(){if(!S.canWrite){toast('You have view-only access.','bad');return}
   const to=S.msgTo||$('#msg_to').value||'All',sub=$('#msg_sub').value.trim(),body=$('#msg_body').value.trim();
   if(!body){toast('Type your message first.','bad');return}
@@ -1078,6 +1101,8 @@ async function msgSend(){if(!S.canWrite){toast('You have view-only access.','bad
     S.msgSub='';S.msgBody='';S.msgRe='';S.msgTo='All';msgSeen&&msgSeen.add(m.id);toast('Message sent.');render()}}
 Object.assign(ACT,{
  msgsend:()=>msgSend(),
+ msgdel:b=>msgDelAsk(b.dataset.id),
+ msgdelread:()=>msgDelReadAsk(),
  homemsgnew:()=>{go('messages');setTimeout(()=>ACT.msgnew(),0)},
  homemsgopen:b=>{S.msgSel=b.dataset.id;go('messages');msgMarkRead([b.dataset.id]);navHtml()},
  navgrp:b=>{const g=+b.dataset.g;let o=navOpen();o=o.includes(g)?o.filter(x=>x!==g):[...o,g];try{localStorage.setItem('tdbms_navopen',JSON.stringify(o))}catch(e){}navHtml()},
